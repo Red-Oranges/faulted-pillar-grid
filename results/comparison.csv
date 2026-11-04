@@ -1,0 +1,3 @@
+route,point_surface_rms,total_cells,allowed_convex,allowed_concave,allowed_triangular_only,crossing_only,crossing_and_reversed,reversed_only,whole_collapse,problem_cells,problem_associated_pillars
+sequential,0.0010540945646183783,2300,2159,100,0,20,21,0,0,41,118
+joint,0.0012352734940667873,2300,2177,121,0,1,1,0,0,2,6

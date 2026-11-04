@@ -1,0 +1,32 @@
+{
+  "routes": [
+    {
+      "route": "sequential",
+      "point_surface_rms": 0.0010540945646183783,
+      "total_cells": 2300,
+      "allowed_convex": 2159,
+      "allowed_concave": 100,
+      "allowed_triangular_only": 0,
+      "crossing_only": 20,
+      "crossing_and_reversed": 21,
+      "reversed_only": 0,
+      "whole_collapse": 0,
+      "problem_cells": 41,
+      "problem_associated_pillars": 118
+    },
+    {
+      "route": "joint",
+      "point_surface_rms": 0.0012352734940667873,
+      "total_cells": 2300,
+      "allowed_convex": 2177,
+      "allowed_concave": 121,
+      "allowed_triangular_only": 0,
+      "crossing_only": 1,
+      "crossing_and_reversed": 1,
+      "reversed_only": 0,
+      "whole_collapse": 0,
+      "problem_cells": 2,
+      "problem_associated_pillars": 6
+    }
+  ]
+}

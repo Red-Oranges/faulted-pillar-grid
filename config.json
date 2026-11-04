@@ -1,0 +1,18 @@
+{
+  "outer_rounds": 20,
+  "distance_scale": 0.018489439101021667,
+  "temperature": 0.1,
+  "sigma_t": 0.15,
+  "cross_pillar_bandwidth_factor": 1.5,
+  "segment_balance_weight": 1.0,
+  "samples_per_pillar": 65,
+  "minimum_support": 1e-12,
+  "geometry_weight": 100000.0,
+  "geometry_weight_multiplier": 10.0,
+  "regular_refinement_passes": 2,
+  "final_refinement_passes": 3,
+  "inner_max_iterations": 80,
+  "final_iteration_multiplier": 3,
+  "workers": 3,
+  "torch_threads": 2
+}

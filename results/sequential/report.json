@@ -1,0 +1,220 @@
+{
+  "route": "sequential",
+  "status": "completed",
+  "executed_rounds": 20,
+  "final_evaluation": {
+    "point_surface_rms": 0.0010540945646183783,
+    "fault_rms": {
+      "F01": 0.0007744135291276756,
+      "F02": 0.0008314519668766751,
+      "F03": 0.0014263402940052662,
+      "F05": 0.000802600977161591,
+      "F06": 0.0012996240914223748,
+      "F08": 0.0012525919239727429,
+      "F09": 0.0009256792462797029,
+      "F10": 0.0012089169099626228,
+      "F04": 0.0007792776848287881,
+      "F07": 0.0010202620312163824
+    },
+    "skeleton": {
+      "total_cells": 2300,
+      "problem_cells": 41,
+      "problem_associated_pillars": 118,
+      "problem_indices": [
+        [
+          13,
+          19
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          19
+        ],
+        [
+          14,
+          22
+        ],
+        [
+          15,
+          12
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          23
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          25,
+          20
+        ],
+        [
+          26,
+          20
+        ],
+        [
+          27,
+          20
+        ],
+        [
+          27,
+          23
+        ],
+        [
+          28,
+          23
+        ],
+        [
+          29,
+          23
+        ],
+        [
+          30,
+          23
+        ],
+        [
+          33,
+          21
+        ],
+        [
+          34,
+          22
+        ],
+        [
+          35,
+          17
+        ],
+        [
+          35,
+          23
+        ],
+        [
+          35,
+          24
+        ],
+        [
+          36,
+          13
+        ],
+        [
+          36,
+          15
+        ],
+        [
+          36,
+          24
+        ],
+        [
+          36,
+          25
+        ],
+        [
+          37,
+          15
+        ],
+        [
+          37,
+          16
+        ],
+        [
+          37,
+          25
+        ],
+        [
+          40,
+          19
+        ],
+        [
+          41,
+          19
+        ],
+        [
+          43,
+          20
+        ],
+        [
+          43,
+          22
+        ],
+        [
+          44,
+          20
+        ],
+        [
+          44,
+          22
+        ],
+        [
+          45,
+          20
+        ],
+        [
+          46,
+          20
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          49,
+          16
+        ]
+      ],
+      "problem_counts": {
+        "boundary_crossing": 41,
+        "orientation_reversed": 21,
+        "whole_section_collapse": 0
+      },
+      "class_counts": {
+        "allowed_convex": 2159,
+        "allowed_concave": 100,
+        "allowed_triangular_only": 0,
+        "crossing_only": 20,
+        "crossing_and_reversed": 21,
+        "reversed_only": 0,
+        "whole_collapse": 0
+      },
+      "by_section": {
+        "parameter": {
+          "boundary_crossing": 37,
+          "orientation_reversed": 19,
+          "whole_section_collapse": 0
+        },
+        "height": {
+          "boundary_crossing": 35,
+          "orientation_reversed": 16,
+          "whole_section_collapse": 0
+        }
+      },
+      "scope": "finite same-parameter and available common-height projected sections",
+      "tolerance": 1e-10,
+      "tolerance_basis": "each sweep XY span squared"
+    }
+  }
+}

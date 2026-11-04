@@ -1,0 +1,64 @@
+{
+  "route": "joint",
+  "status": "completed",
+  "executed_rounds": 20,
+  "final_evaluation": {
+    "point_surface_rms": 0.0012352734940667873,
+    "fault_rms": {
+      "F01": 0.001736845670676335,
+      "F02": 0.0009953290600000673,
+      "F03": 0.0014433944657442485,
+      "F05": 0.0011214242950448557,
+      "F06": 0.0013125186149509358,
+      "F08": 0.0012750575999019092,
+      "F09": 0.0008898058291098797,
+      "F10": 0.0011252840493420043,
+      "F04": 0.000966643585279337,
+      "F07": 0.0013105442223535805
+    },
+    "skeleton": {
+      "total_cells": 2300,
+      "problem_cells": 2,
+      "problem_associated_pillars": 6,
+      "problem_indices": [
+        [
+          47,
+          16
+        ],
+        [
+          48,
+          16
+        ]
+      ],
+      "problem_counts": {
+        "boundary_crossing": 2,
+        "orientation_reversed": 1,
+        "whole_section_collapse": 0
+      },
+      "class_counts": {
+        "allowed_convex": 2177,
+        "allowed_concave": 121,
+        "allowed_triangular_only": 0,
+        "crossing_only": 1,
+        "crossing_and_reversed": 1,
+        "reversed_only": 0,
+        "whole_collapse": 0
+      },
+      "by_section": {
+        "parameter": {
+          "boundary_crossing": 0,
+          "orientation_reversed": 0,
+          "whole_section_collapse": 0
+        },
+        "height": {
+          "boundary_crossing": 2,
+          "orientation_reversed": 1,
+          "whole_section_collapse": 0
+        }
+      },
+      "scope": "finite same-parameter and available common-height projected sections",
+      "tolerance": 1e-10,
+      "tolerance_basis": "each sweep XY span squared"
+    }
+  }
+}
