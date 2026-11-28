@@ -1,4 +1,4 @@
-"""Run the paper's fixed-path sequential/joint pillar-grid experiment."""
+"""Run the sequential/joint pillar-grid experiment with round-specific fault support."""
 from __future__ import annotations
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
@@ -21,6 +21,23 @@ def worker_setup():
     _thread_limit=threadpool_limits(limits=1)
 
 
+def supported_pillars(raw, paths, grid_shape):
+    """Shared path nodes inherit support from any of their incident faults."""
+    active = np.zeros(grid_shape, dtype=bool)
+    for name, path in paths.items():
+        supported_nodes = np.asarray(path)[raw[name]['supported']]
+        active[tuple(supported_nodes.T)] = True
+    return active
+
+
+def effective_path_rows(path, fault_pillars):
+    """Keep the interval between the first and last supported or protected nodes."""
+    usable = np.flatnonzero(fault_pillars[tuple(np.asarray(path).T)])
+    if len(usable) < 2:
+        raise ValueError('A finite fault surface requires at least two supported or protected path nodes')
+    return np.arange(usable[0], usable[-1] + 1)
+
+
 def run(route, output, settings):
     root=Path(__file__).resolve().parent
     output=Path(output).resolve()
@@ -32,13 +49,14 @@ def run(route, output, settings):
     hashes=input_hashes(root)
     members={n:c['initial'].copy() for n,c in contexts.items()}
     current=q0.copy()
-    active=np.zeros(q0.shape[:2],bool)
-    for path in topology['fault_paths'].values():
-        active[tuple(np.asarray(path).T)]=True
+    paths = topology['fault_paths']
+    path_nodes = np.zeros(q0.shape[:2], dtype=bool)
+    for path in paths.values():
+        path_nodes[tuple(np.asarray(path).T)] = True
     lap=pillar_laplacian(q0.shape[:3]);response=None
     sequential=route=='sequential'
     count=settings['outer_rounds']
-    log=dict(route=route,status='running',fixed_paths=True,rounds=[],settings=settings,
+    log=dict(route=route,status='running',prescribed_candidate_paths=True,roundwise_data_support=True,rounds=[],settings=settings,
              input_sha256=hashes,input_checks=checks)
     write(output/'report.json',log)
     start=perf_counter()
@@ -49,6 +67,7 @@ def run(route, output, settings):
             tick=perf_counter();alpha=1/(count-k+1)
             payload=[(c,members[n]) for n,c in contexts.items()]
             raw=dict(pool.map(fault_step,payload)) if pool else dict(map(fault_step,payload))
+            active = supported_pillars(raw, paths, q0.shape[:2])
             if k==1:
                 checks['first_fitting_evaluation_matches_original']=all(np.array_equal(raw[n]['before'],c['initial']) for n,c in contexts.items())
                 if not checks['first_fitting_evaluation_matches_original']:
@@ -81,13 +100,16 @@ def run(route, output, settings):
             if not np.isfinite(trial).all() or np.diff(trial[...,2],axis=2).min()<=0:
                 raise RuntimeError('Non-finite or nonmonotone result; calculation stopped without repair')
             current,members=trial,new_members
-            row=dict(round=k,alpha=alpha,passes=passes,seconds=perf_counter()-tick)
+            row=dict(round=k,alpha=alpha,passes=passes,seconds=perf_counter()-tick,
+                     supported_pillars=int(active.sum()),
+                     released_pillars=np.argwhere(path_nodes & ~problem.fault_pillars).tolist())
             log['rounds'].append(row)
             write(output/'report.json',log)
     classes,classification=classify_grid(current)
     values=dict(controls=current,**classes,
         **{n+'_controls':m for n,m in members.items()},
-        **{n+'_path':c['path'] for n,c in contexts.items()})
+        **{n+'_path':c['path'] for n,c in contexts.items()},
+        **{n+'_effective_rows':effective_path_rows(path, problem.fault_pillars) for n,path in paths.items()})
     np.savez_compressed(output/'result.npz',**values)
     unchanged=input_hashes(root)==hashes
     if not unchanged:raise RuntimeError('Input hashes changed during computation')

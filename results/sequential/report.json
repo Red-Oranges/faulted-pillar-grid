@@ -216,5 +216,11 @@
       "tolerance": 1e-10,
       "tolerance_basis": "each sweep XY span squared"
     }
+  },
+  "effective_row_ranges": {
+    "F01": [
+      1,
+      43
+    ]
   }
 }

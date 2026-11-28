@@ -1,4 +1,4 @@
-"""Fault-fitting primitives used by the paper, with fixed pillar identities.
+"""Fault fitting along ordered paths with data-dependent pillar support.
 
 Internal arrays use local coordinate order (u,z,v). These functions are helper
 code for run.py, not a separately packaged or supported general-purpose API.
@@ -27,6 +27,8 @@ class FitConfig:
     middle_xatol: float = 1e-11
     weight_cutoff: float = 1e-12
     aggregate_batch_size: int = 8
+    dedup_tolerance: float = 1e-6
+    dedup_overlap: float = .98
 
 @dataclass
 class Projection:
@@ -447,8 +449,39 @@ def smooth_across_pillars(curves, *, pillar_positions, bandwidth, valid=None):
     return CrossPillarFit(fitted, mask.copy())
 
 
+def retained_end_rows(controls, updated, tolerance, overlap):
+    """Return original path indices after comparing supported pairs at the ends.
+
+    Compare u(z) over the pillars' common elevation interval. Within each
+    straight subsegment the difference is linear, so its largest absolute
+    value is attained at one of the merged knots. Preserve at least two rows.
+    """
+    kept = list(range(len(controls)))
+    while len(kept) > 2:
+        for left, right in ((kept[0], kept[1]), (kept[-2], kept[-1])):
+            if not (updated[left] and updated[right]):
+                continue
+            a, b = controls[left], controls[right]
+            za, zb = a[:, 1], b[:, 1]  # local coordinates are (u,z,v)
+            if np.any(np.diff(za) <= 0) or np.any(np.diff(zb) <= 0):
+                continue
+            low, high = max(za[0], zb[0]), min(za[-1], zb[-1])
+            span_a, span_b = np.ptp(za), np.ptp(zb)
+            fraction = max(0., high - low) / max(min(span_a, span_b), 1e-30)
+            if high <= low or fraction < overlap:
+                continue
+            knots = np.unique(np.clip(np.r_[low, high, za, zb], low, high))
+            gap = np.abs(np.interp(knots, za, a[:, 0]) - np.interp(knots, zb, b[:, 0]))
+            if gap.max() <= tolerance:
+                kept.remove(right if span_a >= span_b else left)
+                break
+        else:
+            break
+    return np.asarray(kept, dtype=int)
+
+
 def fault_step(payload):
-    """One aggregate-u,z / refreshed-v proposal, without changing any path row."""
+    """Compute one fitting proposal, retaining the original candidate-row identity."""
     from inputs import forward, inverse
     ctx, before = payload
     p = forward(ctx['points'], ctx['strike'], ctx['normal'])
@@ -469,14 +502,19 @@ def fault_step(payload):
     selected = np.stack([f.controls for f in fitted])
     after_uz = q.copy()
     after_uz[..., :2] = selected[..., :2]
-    refreshed = project(p, after_uz, distance_scale=c.distance_scale, temperature=c.temperature)
-    v = solve_v(p, after_uz, refreshed, bounds=c.v_bounds, weight_cutoff=c.weight_cutoff,
-                control_mask=np.repeat(updated[:, None], 3, axis=1))
+    retained = retained_end_rows(after_uz, updated, c.dedup_tolerance, c.dedup_overlap)
+    retained_controls = after_uz[retained]
+    refreshed = project(p, retained_controls, distance_scale=c.distance_scale, temperature=c.temperature)
+    v = solve_v(p, retained_controls, refreshed, bounds=c.v_bounds, weight_cutoff=c.weight_cutoff,
+                control_mask=np.repeat(updated[retained, None], 3, axis=1))
     if not v.success:
         raise RuntimeError(ctx['name'] + ': v least-squares failed: ' + v.message)
-    candidate = inverse(v.controls, ctx['strike'], ctx['normal'])
-    candidate[~updated] = before[~updated]
+    local_candidate = q.copy()
+    local_candidate[retained] = v.controls
+    candidate = inverse(local_candidate, ctx['strike'], ctx['normal'])
+    supported = np.zeros_like(updated)
+    supported[retained] = updated[retained]
     return ctx['name'], dict(before=before.copy(), candidate=candidate,
         target=inverse(target.curves, ctx['strike'], ctx['normal']),
         target_valid=target.valid.copy(), raw_support=raw.support.copy(),
-        curve_updated=updated)
+        curve_updated=updated, retained_indices=retained, supported=supported)

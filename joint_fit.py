@@ -35,12 +35,19 @@ class JointFit:
         self.paths = {n:torch.tensor(np.ravel_multi_index(np.array(p).T, before.shape[:2])) for n,p in topo['fault_paths'].items()}
         shared = {tuple(r['node']) for r in topo['memberships']}
         ways = {tuple(e['node']) for entries in topo.get('route_waypoints', {}).values() for e in entries}
-        self.known_pillars = active.copy() | rim.copy()
-        for node in shared | ways: self.known_pillars[node] = True
+        self.fault_pillars = active.copy()
+        for node in shared | ways:
+            self.fault_pillars[node] = True
+        self.known_pillars = self.fault_pillars | rim
         known_mask = np.repeat(self.known_pillars[..., None], 3, axis=2).ravel()
-        self.response = response or HarmonicResponse(laplacian, known_mask)
-        if not np.array_equal(self.response.known, np.flatnonzero(known_mask)):
-            raise ValueError('Response cache does not match current pillar roles')
+        if response is None or not np.array_equal(response.known, np.flatnonzero(known_mask)):
+            response = HarmonicResponse(laplacian, known_mask)
+        self.response = response
+        self.released_rows = {}
+        for name, path in topo['fault_paths'].items():
+            rows = np.flatnonzero(~self.known_pillars[tuple(np.asarray(path).T)])
+            if rows.size:
+                self.released_rows[name] = torch.tensor(rows, dtype=torch.long)
         self.known = torch.tensor(self.response.known)
         self.grid_targets = before.reshape(-1, 3, 3).copy()
         self.normal = []
@@ -53,7 +60,7 @@ class JointFit:
             c = contexts[n]
             for row, node in enumerate(path):
                 node = tuple(node)
-                if not active[node] or not raw[n]['curve_updated'][row] or node in shared or node in ways or rim[node]: continue
+                if not active[node] or node in shared or node in ways or rim[node]: continue
                 pid = int(np.ravel_multi_index(node, before.shape[:2]))
                 candidate = raw[n]['candidate'][row].copy()
                 self.grid_targets[pid] = candidate
@@ -111,7 +118,7 @@ class JointFit:
         self.data = {}
         for n,r in raw.items():
             ctx = contexts[n]
-            supported = r['curve_updated'].copy()
+            supported = r['supported']
             support = r['raw_support'].sum(1)
             median = float(np.median(support[supported])) if supported.any() else 1.
             confidence = np.zeros(len(support)); confidence[supported] = np.clip(support[supported]/max(median,1e-12),.05,4.)
@@ -163,6 +170,9 @@ class JointFit:
         # In route A ordinary pillars stay untouched during fault fitting.
         # The same response is evaluated once after the final fault update.
         q = actual.reshape(self.shape) if self.defer_response else self.q0+self.response(known_delta).reshape(self.shape)
+        grid = q.reshape(-1,3,3)
+        for name, rows in self.released_rows.items():
+            members[name] = members[name].index_copy(0, rows, grid[self.paths[name][rows]])
         return q,members,targets
 
     def geometry(self,q):

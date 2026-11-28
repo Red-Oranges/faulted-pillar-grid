@@ -93,7 +93,7 @@ def validate(q0, bounds, rim, topology):
         for e in entries:
             if any(tuple(e[k]) not in nodes for k in ('node','left','right')) or not 0 <= e['weight'] <= 1:
                 raise ValueError('invalid prescribed waypoint relation')
-    return dict(passed=True, fixed_paths=True, path_counts={n:len(p) for n,p in topology['fault_paths'].items()},
+    return dict(passed=True, prescribed_candidate_paths=True, path_counts={n:len(p) for n,p in topology['fault_paths'].items()},
                 shared_nodes=len(declared), fixed_rim_pillars=int(rim.sum()))
 
 
@@ -120,6 +120,7 @@ def load_inputs(root, settings):
             pillar_positions=tuple(positions),
             v_bounds=(float(min(p[:, 2].min(),local[...,2].min())), float(max(p[:,2].max(),local[...,2].max()))),
             sigma_t=settings['sigma_t'], segment_balance_weight=settings['segment_balance_weight'],
+            dedup_tolerance=1e-6 * max(1., float(np.ptp(local[..., 0])), float(np.ptp(local[..., 1]))),
             samples_per_pillar=settings['samples_per_pillar'], minimum_support=settings['minimum_support'])
         contexts[name] = dict(name=name, points=points, initial=initial, path=path,
                               strike=strike, normal=normal, config=config)

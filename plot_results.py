@@ -27,6 +27,18 @@ def fault_surface(controls):
     return pv.PolyData(controls.reshape(-1,3),faces=np.asarray(faces).ravel())
 
 
+def surface_controls(result, report, name):
+    """Select this fault's finite interval; keep all pillars in the grid view."""
+    controls = result[name + '_controls']
+    rows = result.get(name + '_effective_rows')
+    if rows is not None:
+        return controls[rows]
+    # The supplied arrays predate the effective-row field. Their reports give
+    # a half-open row range for any fault whose end was trimmed on export.
+    interval = report.get('effective_row_ranges', {}).get(name)
+    return controls if interval is None else controls[slice(*interval)]
+
+
 def setup(plotter):
     plotter.set_background('white')
     plotter.camera_position=CAMERA
@@ -44,11 +56,13 @@ def plot_comparison(root,folder,output):
     from PIL import Image
     root,folder,output=Path(root),Path(folder),Path(output)
     routes=('sequential','joint')
+    reports = {}
     for route in routes:
         report=folder/route/'report.json'
         if not report.is_file():
             raise FileNotFoundError('Run run.py first to calculate both routes.')
-        if json.loads(report.read_text(encoding='utf8'))['status']!='completed':
+        reports[route] = json.loads(report.read_text(encoding='utf8'))
+        if reports[route]['status']!='completed':
             raise RuntimeError('Calculation is incomplete. Run run.py before plotting results.')
     results={r:load_npz(folder/r/'result.npz') for r in routes}
     output.mkdir(parents=True,exist_ok=True)
@@ -60,7 +74,7 @@ def plot_comparison(root,folder,output):
             if mode=='grid':
                 plotter.add_mesh(polylines(result['controls']),color='#778899',line_width=1.1,opacity=.58,lighting=False)
             for i,name in enumerate(f'F{k:02d}' for k in range(1,11)):
-                controls=result[name+'_controls']
+                controls=surface_controls(result, reports[route], name)
                 if mode=='faults':
                     points=load_npz(root/'inputs'/(name+'.npz'))['points']
                     plotter.add_mesh(fault_surface(controls),color=FAULT_COLORS[i],opacity=.55,

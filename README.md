@@ -43,20 +43,23 @@ uses the CPU.
 | `plot_results.py` | Read `results/`; plot faults, complete pillar grids and section classes | `plots/` |
 | `plot_model.py` | Read structural-model result data; plot both models | `plots/` |
 
-When `run.py` is executed, both routes use the same ordered fault-pillar indices supplied in
-`inputs/topology.json`. These paths are prescribed inputs and remain unchanged
-throughout calculation; F01 contains 43 pillars. Across all ten paths there are
-368 unique fault pillars. The other 2,029 pillars are ordinary pillars: 192 on
-the outer rim keep their original positions, and 1,837 have their displacements
-determined by the harmonic system.
+Both routes start from the regular-grid coordinates in `inputs/grid.npz` at the
+ordered candidate indices in `inputs/topology.json`. The ten paths cover 368
+distinct candidate pillars, including 43 on F01. The 192 outer boundary pillars
+stay fixed.
 
-Fitting starts from the original regular-grid coordinates at those indices,
-read from `inputs/grid.npz`. No previously fitted coordinates are used as the
-initial geometry. Input validation and the first fitting evaluation check this.
-Data support determines whether a fitting target can be updated; it does not
-change the prescribed fault-pillar membership. A fault pillar without a
-supported target retains its current coordinates for that round and remains
-a prescribed boundary of the harmonic system. Paths are not trimmed on export.
+Each round, a candidate row participates in fault fitting when its target curve
+can be fitted and the row survives the end-pillar duplicate check. A shared
+pillar can receive support from any of its faults. Prescribed contact and
+waypoint nodes keep their geometric roles. Other path nodes without support
+act as ordinary pillars for that round. The solver carries their grid positions
+into the next fit and rebuilds the harmonic system when its prescribed nodes
+change. Both routes use these rules. The sequential route solves the ordinary
+pillar displacements after the final fault fit. The joint route includes their
+response in every candidate evaluation.
+
+The exported finite fault surface spans the first to the last supported or
+protected node in path order. The complete grid retains all 2,397 pillars.
 
 Each route in `results/` contains `result.npz` and `report.json`, with the
 skeleton arrays and their evaluation statistics. `comparison.json` and
@@ -92,7 +95,7 @@ three controls at along-pillar parameters 0, 1 and 2.
 | `inputs/F01.npz` ... `inputs/F10.npz` | `points`: `(N,3)` interpretation samples; 1,950 points in total |
 | `inputs/grid.npz` | `initial_controls`: `(51,47,3,3)`; `bounds`: `(2,3)`; `fixed_rim`: `(51,47)`; `shape`: `(2,)` |
 | `inputs/topology.json` | Ordered `fault_paths` and the given geometric relationships |
-| `results/<route>/result.npz` | `controls`: complete-grid coordinates; `Fxx_controls` and `Fxx_path`: each fault's finite controls and path; section-class arrays |
+| `results/<route>/result.npz` | `controls`: complete grid. `Fxx_controls` and `Fxx_path`: control points and indices in candidate order. Recalculated results include `Fxx_effective_rows` for the finite surface. Also contains section-class arrays. |
 | `application_results/<route>_model.npz` | `vertices`: `(N,8,3)`; `cell_indices`: `(N,3)`; three section-problem flags |
 | `manifest.json` | SHA256 checksums for the distributed files |
 
@@ -113,7 +116,10 @@ reversal and collapse in the two section families. Counts combine them by union.
 Class 5 does not require both problems to occur in the same section. Associated
 pillars are the unique corner pillars of problem cells.
 
-To reconstruct a finite fault surface, join consecutive pillar rows using
+To reconstruct a finite fault surface, select `Fxx_effective_rows` before
+joining consecutive rows. For the supplied archives, the route report gives the
+half-open `effective_row_ranges` for paths with trimmed ends. All other paths
+use their full extent. `plot_results.py` handles both formats. Join rows using
 triangles `(C[j,k],C[j+1,k],C[j+1,k+1])` and
 `(C[j,k],C[j+1,k+1],C[j,k+1])`, for control segments `k=0,1`.
 RMS pools sample-to-triangle distances across all ten faults.
@@ -135,8 +141,9 @@ The supplied skeleton results correspond to the paper's 20-round experiments:
 | Associated pillars | 118 | 6 |
 
 `application_results/` contains the subsequent structural-model results, including
-cell vertex coordinates, logical indices and section classifications, which
-`plot_model.py` reads and visualizes.
+cell vertex coordinates, logical indices and section classifications.
+`run.py` recalculates the pillar grids. `plot_model.py` reads and visualizes the
+supplied volume models.
 
 | Supplied application-model check | Sequential | Joint |
 | --- | ---: | ---: |
