@@ -3,8 +3,11 @@
 Companion files for **Multi-Constraint Joint Optimization of Faulted Pillar
 Grids for 3D Structural Modeling**.
 
-This package contains the input data, associated code, and subsequent structural
-modeling results accompanying the paper.
+This package contains the processed input data, associated code, and subsequent
+structural-modeling results accompanying the paper. Input data include interpreted
+fault points, both seismic-horizon surfaces, the initial pillar grid, and topology.
+See [DATA_README.md](DATA_README.md) for data fields, coordinate conventions,
+reading examples, and the companion-dataset citation.
 
 The scripts use NumPy, SciPy, PyTorch, PyVista and Matplotlib.
 
@@ -88,11 +91,12 @@ are removed only from the display copy.
 
 Coordinates are normalized `X,Y,Z`, with Z increasing downward. All indices
 start at zero. The original pillar grid has shape `(51,47)`; each pillar has
-three controls at along-pillar parameters 0, 1 and 2.
+three control points at along-pillar parameters 0, 1 and 2.
 
 | File | Fields |
 | --- | --- |
 | `inputs/F01.npz` ... `inputs/F10.npz` | `points`: `(N,3)` interpretation samples; 1,950 points in total |
+| `inputs/H01.npz`, `inputs/H02.npz` | Top and base input horizons: `points`, `triangles`, and `survey_ij`; see [DATA_README.md](DATA_README.md) |
 | `inputs/grid.npz` | `initial_controls`: `(51,47,3,3)`; `bounds`: `(2,3)`; `fixed_rim`: `(51,47)`; `shape`: `(2,)` |
 | `inputs/topology.json` | Ordered `fault_paths` and the given geometric relationships |
 | `results/<route>/result.npz` | `controls`: complete grid. `Fxx_controls` and `Fxx_path`: control points and indices in candidate order. Recalculated results include `Fxx_effective_rows` for the finite surface. Also contains section-class arrays. |

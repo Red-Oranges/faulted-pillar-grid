@@ -6,6 +6,18 @@
       "sha256": "1dfb4b7c836be273d7ad117e9ba54a41ccf2f9edbab093089bf84107e809f3ea",
       "bytes": 33
     },
+    "CITATION.bib": {
+      "sha256": "c29fe9ce37f2d34bd2a06a9d6ff89a621abd47ab505cac660ae1eda7440920b8",
+      "bytes": 336
+    },
+    "DATA_README.md": {
+      "sha256": "31d61adde2ff85288a5175abd8366c7b075c6680f3f122bca9ee248d6ead3dfc",
+      "bytes": 3218
+    },
+    "README.md": {
+      "sha256": "9459a02308abbd45063953d418186f95f912e335a05b5d6303a54e9a41553970",
+      "bytes": 7755
+    },
     "application_results/joint_model.npz": {
       "sha256": "1b7e0a85e5e803fc5b529cd6de7dfda1fc2b8ea795fa73cd54011b4217cdaa4b",
       "bytes": 200753
@@ -37,6 +49,10 @@
     "grid_response.py": {
       "sha256": "89a3ea2940ef5c3165ad530b9b2c06dd822a2e71f4efa872cfef2cc69485e847",
       "bytes": 2432
+    },
+    "inputs.py": {
+      "sha256": "aa6a8717fa0b8271bbd158c1d74b27a743c17ffa9e6db976ab50082b5c9fe031",
+      "bytes": 6485
     },
     "inputs/F01.npz": {
       "sha256": "8b8ee555b2a4758f25266afcd6303796a67955cd3fcb5a09052138b8b8d8f01d",
@@ -78,6 +94,14 @@
       "sha256": "518877766bfea16028f02792aaeba4cfe5d7bc969f5950f60583ed443fa1261b",
       "bytes": 1386
     },
+    "inputs/H01.npz": {
+      "sha256": "f7e48cf13bac8bc16aa709a1dd1e2a3311329c5409ac525aa916f2fef3aec4ac",
+      "bytes": 2328613
+    },
+    "inputs/H02.npz": {
+      "sha256": "9951a28573cbcf843f92bde5dfdc0b26ff7324f381fe76429bb8ff55ffe51d04",
+      "bytes": 2300057
+    },
     "inputs/grid.npz": {
       "sha256": "f15ad0f496e87ed43cc02d1180e3c0d8e9e0175a235a132de99b57b92413ce23",
       "bytes": 21139
@@ -85,10 +109,6 @@
     "inputs/topology.json": {
       "sha256": "c16d60d73f2230e3f82b618645dcdb8480dbb1db7bfda540b69f9ccafbf56190",
       "bytes": 18482
-    },
-    "inputs.py": {
-      "sha256": "aa6a8717fa0b8271bbd158c1d74b27a743c17ffa9e6db976ab50082b5c9fe031",
-      "bytes": 6485
     },
     "joint_fit.py": {
       "sha256": "ff1728cf8169b52f249d7a12139c9726bf7920fdd1451b8c3739574c69964d79",
@@ -101,10 +121,6 @@
     "plot_results.py": {
       "sha256": "25b293cf5174ad98a5d4d76cf5bc29c2c9b7599f7545111df7cac8c7549e1c4e",
       "bytes": 6711
-    },
-    "README.md": {
-      "sha256": "29ea47d1a663ee20c156e90ad2bc681786205d57f460f26a5ab48da70fe42032",
-      "bytes": 7341
     },
     "requirements.txt": {
       "sha256": "36ace00cf07aeb164d0f89a85236d7fef241356d110b8492246d86607a9f28c4",
@@ -138,5 +154,6 @@
       "sha256": "427606e0ee0c2451e15e8abe7d8d5421b0dd0922387d55b49b07b4f1004916dc",
       "bytes": 7211
     }
-  }
+  },
+  "data_version": "2026-11-29"
 }
